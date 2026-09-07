@@ -152,7 +152,7 @@
                                         </span>
                                     </td>
                                     <td>
-                                        <strong>{{ $penilaian->nama }}</strong>
+                                        <strong>{{ $penilaian->judul ?? $penilaian->nama }}</strong>
                                         @if ($penilaian->keterangan)
                                             <div class="small text-muted text-truncate" style="max-width: 300px;">
                                                 {{ $penilaian->keterangan }}

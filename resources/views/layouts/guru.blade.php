@@ -106,6 +106,13 @@
         ];
 
         $menus[] = [
+            'label' => 'Lap. Keterlambatan',
+            'route' => 'wali-kelas.laporan-keterlambatan.index',
+            'active' => 'wali-kelas.laporan-keterlambatan.*',
+            'icon' => 'bx-time-five',
+        ];
+
+        $menus[] = [
             'label' => 'Nilai Wali',
             'route' => 'wali-kelas.nilai.index',
             'active' => 'wali-kelas.nilai.*',

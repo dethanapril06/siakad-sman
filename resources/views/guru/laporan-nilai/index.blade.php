@@ -108,6 +108,11 @@
                             <td>{{ $row['no'] }}</td>
                             <td>
                                 <strong>{{ $row['siswa']?->nama ?? '-' }}</strong>
+                                @if ($row['siswa']?->status && $row['siswa']->status !== 'aktif')
+                                    <span class="badge {{ $row['siswa']->status === 'lulus' ? 'bg-label-info' : ($row['siswa']->status === 'pindah' ? 'bg-label-warning' : 'bg-label-danger') }} ms-1">
+                                        {{ ucfirst($row['siswa']->status) }}
+                                    </span>
+                                @endif
                                 <div class="small text-muted">NIS: {{ $row['siswa']?->nis ?? '-' }}</div>
                             </td>
                             <td>{{ $row['nilai_harian'] !== null ? number_format($row['nilai_harian'], 2) : '-' }}</td>

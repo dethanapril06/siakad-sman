@@ -71,7 +71,7 @@
                             <td>{{ $siswa->user?->email ?? '-' }}</td>
                             <td>{{ $kelasAktif?->nama_lengkap ?? '-' }}</td>
                             <td><span
-                                    class="badge {{ $siswa->status === 'aktif' ? 'bg-label-success' : 'bg-label-secondary' }}">{{ ucfirst($siswa->status) }}</span>
+                                    class="badge {{ $siswa->status === 'aktif' ? 'bg-label-success' : ($siswa->status === 'lulus' ? 'bg-label-info' : ($siswa->status === 'pindah' ? 'bg-label-warning' : 'bg-label-danger')) }}">{{ ucfirst($siswa->status) }}</span>
                             </td>
                             <td class="text-end">
                                 <div class="dropdown">

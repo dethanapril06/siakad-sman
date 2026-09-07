@@ -31,7 +31,7 @@
                 <div class="col-md-6"><small class="text-muted d-block">Tempat, Tanggal Lahir</small><span class="fw-semibold">{{ $siswa->tempat_lahir ?? '-' }}, {{ $siswa->tanggal_lahir?->format('d M Y') ?? '-' }}</span></div>
                 <div class="col-md-6"><small class="text-muted d-block">Nama Orang Tua</small><span class="fw-semibold">{{ $siswa->nama_orang_tua ?? '-' }}</span></div>
                 <div class="col-md-6"><small class="text-muted d-block">No. HP Orang Tua</small><span class="fw-semibold">{{ $siswa->no_hp_orang_tua ?? '-' }}</span></div>
-                <div class="col-md-6"><small class="text-muted d-block">Status</small><span class="badge {{ $siswa->status === 'aktif' ? 'bg-label-success' : 'bg-label-secondary' }}">{{ ucfirst($siswa->status) }}</span></div>
+                <div class="col-md-6"><small class="text-muted d-block">Status</small><span class="badge {{ $siswa->status === 'aktif' ? 'bg-label-success' : ($siswa->status === 'lulus' ? 'bg-label-info' : ($siswa->status === 'pindah' ? 'bg-label-warning' : 'bg-label-danger')) }}">{{ ucfirst($siswa->status) }}</span></div>
                 <div class="col-md-12"><small class="text-muted d-block">Alamat</small><span class="fw-semibold">{{ $siswa->alamat ?? '-' }}</span></div>
             </div>
         </div>

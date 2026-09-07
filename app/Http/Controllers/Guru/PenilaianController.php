@@ -28,6 +28,11 @@ class PenilaianController extends Controller
             'jenisNilai',
             'mengajar.semester.tahunAkademik',
             'mengajar.kelasAkademik.kelas.jurusan',
+            'mengajar.kelasAkademik.anggotaKelas' => function ($query) {
+                $query->whereHas('siswa', function ($q) {
+                    $q->where('status', 'aktif');
+                });
+            },
             'mengajar.mataPelajaran',
         ])
             ->withCount('nilais')
@@ -169,13 +174,30 @@ class PenilaianController extends Controller
             'jenisNilai',
             'mengajar.semester.tahunAkademik',
             'mengajar.kelasAkademik.kelas.jurusan',
+            'mengajar.kelasAkademik.anggotaKelas.siswa',
             'mengajar.mataPelajaran',
             'nilais.siswa',
         ]);
 
+        $anggotaKelas = $penilaian->mengajar?->kelasAkademik?->anggotaKelas ?? collect();
+        $anggotaAktif = $anggotaKelas->filter(fn ($a) => $a->siswa?->status === 'aktif')->values();
+        $anggotaNonAktif = $anggotaKelas->reject(fn ($a) => $a->siswa?->status === 'aktif')->values();
+
+        $totalSiswa = $anggotaAktif->count();
+        $nilaiExisting = $penilaian->nilais->keyBy('siswa_id');
+        $jumlahDinilai = $anggotaAktif->filter(fn ($a) => $nilaiExisting->has($a->siswa_id))->count();
+
         return view(
             'guru.penilaian.show',
-            compact('penilaian')
+            compact(
+                'penilaian',
+                'anggotaKelas',
+                'anggotaAktif',
+                'anggotaNonAktif',
+                'totalSiswa',
+                'nilaiExisting',
+                'jumlahDinilai'
+            )
         );
     }
 

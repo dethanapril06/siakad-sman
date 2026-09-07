@@ -65,7 +65,7 @@ class NilaiController extends Controller
                 'exists:siswas,id',
             ],
             'nilai.*.nilai' => [
-                'required',
+                'nullable',
                 'numeric',
                 'min:0',
                 'max:100',
@@ -77,7 +77,7 @@ class NilaiController extends Controller
             ],
         ], [
             'nilai.required' => 'Data nilai wajib diisi.',
-            'nilai.*.nilai.required' => 'Nilai siswa wajib diisi.',
+            'nilai.*.nilai.numeric' => 'Nilai siswa harus berupa angka.',
             'nilai.*.nilai.min' => 'Nilai minimal adalah 0.',
             'nilai.*.nilai.max' => 'Nilai maksimal adalah 100.',
         ]);
@@ -109,38 +109,27 @@ class NilaiController extends Controller
             ]);
         }
 
-        $siswaBelumDinilai = $siswaIdsKelas->diff(
-            $siswaIdsInput
-        );
-
-        if ($siswaBelumDinilai->isNotEmpty()) {
-            $namaSiswas = Siswa::whereIn(
-                'id',
-                $siswaBelumDinilai
-            )
-                ->pluck('nama')
-                ->implode(', ');
-
-            throw ValidationException::withMessages([
-                'nilai' => "Nilai belum diisi untuk siswa aktif: {$namaSiswas}.",
-            ]);
-        }
-
         DB::transaction(function () use (
             $validated,
             $penilaian
         ): void {
             foreach ($validated['nilai'] as $item) {
-                Nilai::updateOrCreate(
-                    [
-                        'penilaian_id' => $penilaian->id,
-                        'siswa_id' => $item['siswa_id'],
-                    ],
-                    [
-                        'nilai' => $item['nilai'],
-                        'catatan' => $item['catatan'] ?? null,
-                    ]
-                );
+                if (isset($item['nilai']) && $item['nilai'] !== null && $item['nilai'] !== '') {
+                    Nilai::updateOrCreate(
+                        [
+                            'penilaian_id' => $penilaian->id,
+                            'siswa_id' => $item['siswa_id'],
+                        ],
+                        [
+                            'nilai' => $item['nilai'],
+                            'catatan' => $item['catatan'] ?? null,
+                        ]
+                    );
+                } else {
+                    Nilai::where('penilaian_id', $penilaian->id)
+                        ->where('siswa_id', $item['siswa_id'])
+                        ->delete();
+                }
             }
         });
 
@@ -221,6 +210,10 @@ class NilaiController extends Controller
                             'catatan' => $catatanVal,
                         ]
                     );
+                } else {
+                    Nilai::where('penilaian_id', $penilaianId)
+                        ->where('siswa_id', $siswa->id)
+                        ->delete();
                 }
             }
         });

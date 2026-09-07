@@ -5,7 +5,7 @@
 @section('content')
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 py-3 mb-4">
         <h4 class="fw-bold mb-0"><span class="text-muted fw-light">Pembelajaran /</span> Laporan Keterlambatan</h4>
-        @if ($selectedMengajar && $keterlambatans->isNotEmpty())
+        @if ($selectedMengajar)
             <a href="{{ route('guru.laporan-keterlambatan.cetak', ['mengajar_id' => $selectedMengajarId]) }}" target="_blank" class="btn btn-primary">
                 <i class="bx bx-printer me-1"></i> Cetak Laporan Keterlambatan
             </a>

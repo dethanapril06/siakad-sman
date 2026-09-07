@@ -24,15 +24,21 @@
             <div class="row g-3">
                 <div class="col-md-4">
                     <small class="text-muted d-block">Total Penilaian</small>
-                    <h4 class="mb-0">{{ $penilaians->count() }}</h4>
+                    <h4 class="mb-0">{{ $penilaians->total() }}</h4>
                 </div>
                 <div class="col-md-4">
-                    <small class="text-muted d-block">Sudah Ada Nilai</small>
-                    <h4 class="mb-0">{{ $penilaians->filter(fn ($penilaian) => $penilaian->sudah_dinilai)->count() }}</h4>
+                    <small class="text-muted d-block">Sudah Dinilai Lengkap</small>
+                    <h4 class="mb-0">{{ $penilaians->filter(function ($p) {
+                        $total = $p->mengajar?->kelasAkademik?->anggotaKelas?->count() ?? 0;
+                        return $total > 0 && $p->nilais_count >= $total;
+                    })->count() }}</h4>
                 </div>
                 <div class="col-md-4">
-                    <small class="text-muted d-block">Belum Dinilai</small>
-                    <h4 class="mb-0">{{ $penilaians->reject(fn ($penilaian) => $penilaian->sudah_dinilai)->count() }}</h4>
+                    <small class="text-muted d-block">Belum Lengkap / Belum Dinilai</small>
+                    <h4 class="mb-0">{{ $penilaians->reject(function ($p) {
+                        $total = $p->mengajar?->kelasAkademik?->anggotaKelas?->count() ?? 0;
+                        return $total > 0 && $p->nilais_count >= $total;
+                    })->count() }}</h4>
                 </div>
             </div>
         </div>
@@ -81,6 +87,10 @@
                 </thead>
                 <tbody class="table-border-bottom-0">
                     @forelse ($penilaians as $penilaian)
+                        @php
+                            $totalSiswa = $penilaian->mengajar?->kelasAkademik?->anggotaKelas?->count() ?? 0;
+                            $jumlahDinilai = $penilaian->nilais_count;
+                        @endphp
                         <tr>
                             <td><strong>{{ $penilaian->judul }}</strong></td>
                             <td>{{ $penilaian->jenisNilai?->nama ?? '-' }}</td>
@@ -88,8 +98,8 @@
                             <td>{{ $penilaian->mengajar?->mataPelajaran?->nama ?? '-' }}</td>
                             <td>{{ $penilaian->mengajar?->kelasAkademik?->nama_lengkap ?? '-' }}</td>
                             <td>
-                                <span class="badge {{ $penilaian->sudah_dinilai ? 'bg-label-success' : 'bg-label-warning' }}">
-                                    {{ $penilaian->jumlah_dinilai }} siswa
+                                <span class="badge {{ $totalSiswa > 0 && $jumlahDinilai >= $totalSiswa ? 'bg-label-success' : ($jumlahDinilai > 0 ? 'bg-label-warning' : 'bg-label-secondary') }}">
+                                    {{ $jumlahDinilai }}/{{ $totalSiswa }} siswa
                                 </span>
                             </td>
                             <td class="text-end">

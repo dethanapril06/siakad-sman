@@ -216,6 +216,17 @@
                             <div class="progress-bar bg-danger" style="width: {{ $totalPresensi > 0 ? ($alpaCount / $totalPresensi) * 100 : 0 }}%"></div>
                         </div>
                     </div>
+                    <div class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center">
+                        <small class="text-muted">Kedisiplinan:</small>
+                        <div class="d-flex gap-1">
+                            <a href="{{ route('wali-kelas.laporan-keterlambatan.index') }}" class="btn btn-xs btn-outline-warning" title="Lihat Rekap Keterlambatan">
+                                <i class="bx bx-time-five me-1"></i> Keterlambatan
+                            </a>
+                            <a href="{{ route('wali-kelas.laporan-keterlambatan.cetak') }}" target="_blank" class="btn btn-xs btn-primary" title="Cetak Laporan Keterlambatan">
+                                <i class="bx bx-printer"></i>
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
 

@@ -34,6 +34,7 @@ use App\Http\Controllers\Guru\PertemuanController as GuruPertemuanController;
 
 // Wali Kelas
 use App\Http\Controllers\WaliKelas\AbsensiController as WaliKelasAbsensiController;
+use App\Http\Controllers\WaliKelas\LaporanKeterlambatanController as WaliKelasLaporanKeterlambatanController;
 use App\Http\Controllers\WaliKelas\NilaiController as WaliKelasNilaiController;
 use App\Http\Controllers\WaliKelas\RaporController as WaliKelasRaporController;
 use App\Http\Controllers\WaliKelas\SiswaController as WaliKelasSiswaController;
@@ -494,6 +495,16 @@ Route::middleware('auth')->group(function () {
                 WaliKelasAbsensiController::class,
                 'show',
             ])->name('absensi.show');
+
+            Route::get('/laporan-keterlambatan', [
+                WaliKelasLaporanKeterlambatanController::class,
+                'index',
+            ])->name('laporan-keterlambatan.index');
+
+            Route::get('/laporan-keterlambatan/cetak', [
+                WaliKelasLaporanKeterlambatanController::class,
+                'cetak',
+            ])->name('laporan-keterlambatan.cetak');
 
             Route::get('/rapor', [
                 WaliKelasRaporController::class,

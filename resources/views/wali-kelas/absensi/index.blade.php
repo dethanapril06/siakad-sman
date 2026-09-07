@@ -5,6 +5,14 @@
 @section('content')
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 py-3 mb-4">
         <h4 class="fw-bold mb-0"><span class="text-muted fw-light">Wali Kelas /</span> Absensi</h4>
+        <div class="d-flex gap-2">
+            <a href="{{ route('wali-kelas.laporan-keterlambatan.index') }}" class="btn btn-outline-warning">
+                <i class="bx bx-time-five me-1"></i> Laporan Keterlambatan
+            </a>
+            <a href="{{ route('wali-kelas.laporan-keterlambatan.cetak', request()->query()) }}" target="_blank" class="btn btn-primary">
+                <i class="bx bx-printer me-1"></i> Cetak Laporan Keterlambatan
+            </a>
+        </div>
     </div>
 
     <div class="card mb-4">

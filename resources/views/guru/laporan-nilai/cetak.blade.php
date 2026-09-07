@@ -118,7 +118,12 @@
                     <tr>
                         <td>{{ $item['no'] }}</td>
                         <td>{{ $item['siswa']?->nis ?? '-' }}</td>
-                        <td class="text-start">{{ $item['siswa']?->nama ?? '-' }}</td>
+                        <td class="text-start">
+                            {{ $item['siswa']?->nama ?? '-' }}
+                            @if ($item['siswa']?->status && $item['siswa']->status !== 'aktif')
+                                <small>({{ ucfirst($item['siswa']->status) }})</small>
+                            @endif
+                        </td>
                         <td>{{ $item['nilai_harian'] !== null ? number_format($item['nilai_harian'], 2) : '-' }}</td>
                         <td>{{ $item['nilai_tugas'] !== null ? number_format($item['nilai_tugas'], 2) : '-' }}</td>
                         <td>{{ $item['nilai_keterampilan'] !== null ? number_format($item['nilai_keterampilan'], 2) : '-' }}</td>

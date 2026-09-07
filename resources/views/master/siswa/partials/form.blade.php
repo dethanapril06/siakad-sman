@@ -55,6 +55,13 @@
         @endforeach
     </select>
     @error('status')<div class="invalid-feedback">{{ $message }}</div>@enderror
+    <div class="form-text mt-2 p-2 bg-light rounded border">
+        <small class="text-muted d-block fw-semibold mb-1"><i class="bx bx-info-circle me-1"></i> Penjelasan Pengaruh Status:</small>
+        <ul class="mb-0 ps-3 small text-muted">
+            <li><strong>Aktif:</strong> Siswa dapat login dan namanya muncul di form absensi & input nilai guru.</li>
+            <li><strong>Lulus / Pindah / Nonaktif:</strong> Akun login dinonaktifkan dan tidak muncul di form input nilai guru baru. <u>Seluruh riwayat nilai, presensi, dan rapor lampau tetap tersimpan aman di sistem.</u></li>
+        </ul>
+    </div>
 </div>
 <div class="mb-4">
     <label class="form-label" for="alamat">Alamat</label>
