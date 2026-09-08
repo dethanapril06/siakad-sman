@@ -165,7 +165,14 @@
         <div class="card mb-4">
             <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
                 <div>
-                    <h5 class="mb-1">{{ $laporan['guru']?->nama ?? '-' }}</h5>
+                    <h5 class="mb-1">
+                        {{ $laporan['guru']?->nama ?? '-' }}
+                        @if (!empty($laporan['has_bentrok']))
+                            <span class="badge bg-danger ms-2" style="font-size: 0.75rem;">
+                                <i class="bx bx-error-circle me-1"></i> Terdeteksi Bentrok Jadwal
+                            </span>
+                        @endif
+                    </h5>
                     <small class="text-muted">{{ $laporan['guru']?->nip ?? 'NIP belum tersedia' }}</small>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
@@ -189,8 +196,16 @@
                     <tbody class="table-border-bottom-0">
                         @forelse ($laporan['jadwals'] as $jadwal)
                             @php($mengajar = $jadwal->mengajar)
-                            <tr>
-                                <td><strong>{{ $hariOptions[$jadwal->hari] ?? ucfirst((string) $jadwal->hari) }}</strong></td>
+                            @php($conflictDesc = $laporan['conflicting_ids'][$jadwal->id] ?? null)
+                            <tr @if($conflictDesc) class="table-danger" @endif>
+                                <td>
+                                    <strong>{{ $hariOptions[$jadwal->hari] ?? ucfirst((string) $jadwal->hari) }}</strong>
+                                    @if ($conflictDesc)
+                                        <span class="badge bg-danger text-white d-block mt-1 small text-wrap text-start" style="font-size: 0.72rem; line-height: 1.2;">
+                                            <i class="bx bx-error me-1"></i> {{ $conflictDesc }}
+                                        </span>
+                                    @endif
+                                </td>
                                 <td>{{ $jadwal->jam }}</td>
                                 <td>{{ $mengajar?->kelasAkademik?->nama_lengkap ?? '-' }}</td>
                                 <td>{{ $mengajar?->mataPelajaran?->nama ?? '-' }}</td>

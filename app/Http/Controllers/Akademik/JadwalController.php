@@ -23,6 +23,10 @@ class JadwalController extends Controller
             $semesterId = Semester::aktif()->value('id');
         }
 
+        $bentrokData = $this->getBentrokSemesterInfo($semesterId);
+        $bentrokInfo = $bentrokData['bentrokInfo'];
+        $totalBentrokCount = $bentrokData['totalBentrok'];
+
         $jadwals = Jadwal::with([
             'mengajar.semester.tahunAkademik',
             'mengajar.guru',
@@ -41,6 +45,9 @@ class JadwalController extends Controller
                     }
                 }
             )
+            ->when($request->boolean('bentrok_only'), function ($query) use ($bentrokInfo) {
+                $query->whereIn('id', array_keys($bentrokInfo) ?: [-1]);
+            })
             ->when(
                 $request->filled('kelas_akademik_id'),
                 fn ($query) => $query->whereHas(
@@ -98,7 +105,9 @@ class JadwalController extends Controller
                 'jadwals',
                 'semesters',
                 'kelasAkademiks',
-                'semesterId'
+                'semesterId',
+                'bentrokInfo',
+                'totalBentrokCount'
             )
         );
     }
@@ -125,11 +134,14 @@ class JadwalController extends Controller
             ->orderBy('nama')
             ->get();
 
+        $existingJadwals = $this->getExistingJadwalsForActiveSemester();
+
         return view(
             'akademik.jadwal.create',
             compact(
                 'mengajars',
-                'ruangans'
+                'ruangans',
+                'existingJadwals'
             )
         );
     }
@@ -228,12 +240,15 @@ class JadwalController extends Controller
             ->orderBy('nama')
             ->get();
 
+        $existingJadwals = $this->getExistingJadwalsForActiveSemester();
+
         return view(
             'akademik.jadwal.edit',
             compact(
                 'jadwal',
                 'mengajars',
-                'ruangans'
+                'ruangans',
+                'existingJadwals'
             )
         );
     }
@@ -364,7 +379,7 @@ class JadwalController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Query Jadwal yang Waktunya Beririsan
+        | Query Jadwal yang Waktunya Beririsan dalam Semester yang Sama
         |--------------------------------------------------------------------------
         */
 
@@ -374,6 +389,9 @@ class JadwalController extends Controller
             'mengajar.mataPelajaran',
             'ruangan',
         ])
+            ->whereHas('mengajar', function ($query) use ($mengajar) {
+                $query->where('semester_id', $mengajar->semester_id);
+            })
             ->where('hari', $validated['hari'])
             ->where(
                 'jam_mulai',
@@ -409,20 +427,13 @@ class JadwalController extends Controller
             ->first();
 
         if ($bentrokGuru) {
-            $guru = $mengajar->guru->nama;
-
-            $kelasBentrok = $bentrokGuru
-                ->mengajar
-                ->kelasAkademik
-                ->nama_lengkap;
-
-            $mataPelajaranBentrok = $bentrokGuru
-                ->mengajar
-                ->mataPelajaran
-                ->nama;
+            $guru = $mengajar->guru?->nama ?? 'Guru ini';
+            $kelasBentrok = $bentrokGuru->mengajar->kelasAkademik?->nama_lengkap ?? '-';
+            $mataPelajaranBentrok = $bentrokGuru->mengajar->mataPelajaran?->nama ?? '-';
+            $hariNama = ucfirst($validated['hari']);
 
             throw ValidationException::withMessages([
-                'jam_mulai' => "Guru {$guru} sudah memiliki jadwal {$mataPelajaranBentrok} di kelas {$kelasBentrok} pada {$bentrokGuru->jam}.",
+                'jam_mulai' => "Bentrok Jadwal Guru: {$guru} sudah memiliki jadwal mengajar {$mataPelajaranBentrok} di kelas {$kelasBentrok} pada hari {$hariNama} jam {$bentrokGuru->jam}. Guru tidak dapat mengajar di 2 kelas sekaligus pada jam yang sama.",
             ]);
         }
 
@@ -443,22 +454,13 @@ class JadwalController extends Controller
             ->first();
 
         if ($bentrokKelas) {
-            $kelas = $mengajar
-                ->kelasAkademik
-                ->nama_lengkap;
-
-            $mataPelajaranBentrok = $bentrokKelas
-                ->mengajar
-                ->mataPelajaran
-                ->nama;
-
-            $guruBentrok = $bentrokKelas
-                ->mengajar
-                ->guru
-                ->nama;
+            $kelas = $mengajar->kelasAkademik?->nama_lengkap ?? '-';
+            $mataPelajaranBentrok = $bentrokKelas->mengajar->mataPelajaran?->nama ?? '-';
+            $guruBentrok = $bentrokKelas->mengajar->guru?->nama ?? '-';
+            $hariNama = ucfirst($validated['hari']);
 
             throw ValidationException::withMessages([
-                'jam_mulai' => "Kelas {$kelas} sudah memiliki jadwal {$mataPelajaranBentrok} bersama {$guruBentrok} pada {$bentrokKelas->jam}.",
+                'jam_mulai' => "Bentrok Jadwal Kelas: Kelas {$kelas} sudah memiliki jadwal pelajaran {$mataPelajaranBentrok} bersama {$guruBentrok} pada hari {$hariNama} jam {$bentrokKelas->jam}.",
             ]);
         }
 
@@ -477,19 +479,111 @@ class JadwalController extends Controller
                 ->first();
 
             if ($bentrokRuangan) {
-                $ruangan = $bentrokRuangan
-                    ->ruangan
-                    ->nama;
-
-                $kelasBentrok = $bentrokRuangan
-                    ->mengajar
-                    ->kelasAkademik
-                    ->nama_lengkap;
+                $ruangan = $bentrokRuangan->ruangan?->nama ?? 'Ruangan ini';
+                $kelasBentrok = $bentrokRuangan->mengajar->kelasAkademik?->nama_lengkap ?? '-';
+                $hariNama = ucfirst($validated['hari']);
 
                 throw ValidationException::withMessages([
-                    'ruangan_id' => "Ruangan {$ruangan} sedang digunakan oleh kelas {$kelasBentrok} pada {$bentrokRuangan->jam}.",
+                    'ruangan_id' => "Bentrok Ruangan: {$ruangan} sedang digunakan oleh kelas {$kelasBentrok} pada hari {$hariNama} jam {$bentrokRuangan->jam}.",
                 ]);
             }
         }
+    }
+
+    /**
+     * Mendapatkan informasi jadwal yang saling bertabrakan/bentrok pada semester tertentu.
+     *
+     * @return array{bentrokInfo: array<int, array>, totalBentrok: int}
+     */
+    private function getBentrokSemesterInfo(?int $semesterId): array
+    {
+        if (! $semesterId) {
+            return ['bentrokInfo' => [], 'totalBentrok' => 0];
+        }
+
+        $allJadwals = Jadwal::with([
+            'mengajar.guru',
+            'mengajar.kelasAkademik.kelas.jurusan',
+            'mengajar.mataPelajaran',
+            'ruangan',
+        ])
+            ->whereHas('mengajar', fn ($q) => $q->where('semester_id', $semesterId))
+            ->get();
+
+        $bentrokInfo = [];
+
+        foreach ($allJadwals as $j1) {
+            foreach ($allJadwals as $j2) {
+                if ($j1->id === $j2->id) continue;
+                if ($j1->hari !== $j2->hari) continue;
+
+                // Time overlap: start1 < end2 && end1 > start2
+                if ($j1->jam_mulai < $j2->jam_selesai && $j1->jam_selesai > $j2->jam_mulai) {
+                    // 1. Bentrok Guru
+                    if ($j1->mengajar?->guru_id && $j2->mengajar?->guru_id && $j1->mengajar->guru_id === $j2->mengajar->guru_id) {
+                        $bentrokInfo[$j1->id]['guru'][] = [
+                            'jadwal_id' => $j2->id,
+                            'guru_nama' => $j2->mengajar->guru?->nama ?? 'Guru',
+                            'kelas' => $j2->mengajar->kelasAkademik?->nama_lengkap ?? '-',
+                            'mapel' => $j2->mengajar->mataPelajaran?->nama ?? '-',
+                            'jam' => $j2->jam,
+                        ];
+                    }
+
+                    // 2. Bentrok Kelas
+                    if ($j1->mengajar?->kelas_akademik_id && $j2->mengajar?->kelas_akademik_id && $j1->mengajar->kelas_akademik_id === $j2->mengajar->kelas_akademik_id) {
+                        $bentrokInfo[$j1->id]['kelas'][] = [
+                            'jadwal_id' => $j2->id,
+                            'kelas' => $j2->mengajar->kelasAkademik?->nama_lengkap ?? '-',
+                            'guru_nama' => $j2->mengajar->guru?->nama ?? '-',
+                            'mapel' => $j2->mengajar->mataPelajaran?->nama ?? '-',
+                            'jam' => $j2->jam,
+                        ];
+                    }
+
+                    // 3. Bentrok Ruangan
+                    if ($j1->ruangan_id && $j2->ruangan_id && $j1->ruangan_id === $j2->ruangan_id) {
+                        $bentrokInfo[$j1->id]['ruangan'][] = [
+                            'jadwal_id' => $j2->id,
+                            'ruangan_nama' => $j2->ruangan?->nama ?? 'Ruangan',
+                            'kelas' => $j2->mengajar->kelasAkademik?->nama_lengkap ?? '-',
+                            'jam' => $j2->jam,
+                        ];
+                    }
+                }
+            }
+        }
+
+        return [
+            'bentrokInfo' => $bentrokInfo,
+            'totalBentrok' => count($bentrokInfo),
+        ];
+    }
+
+    /**
+     * Mengambil daftar jadwal yang sudah ada untuk semester aktif (digunakan oleh form real-time checker).
+     *
+     * @return array
+     */
+    private function getExistingJadwalsForActiveSemester(): array
+    {
+        return Jadwal::with(['mengajar.guru', 'mengajar.kelasAkademik', 'ruangan'])
+            ->whereHas('mengajar.semester', fn ($q) => $q->where('is_active', true))
+            ->get()
+            ->map(fn ($j) => [
+                'id' => $j->id,
+                'mengajar_id' => $j->mengajar_id,
+                'guru_id' => $j->mengajar?->guru_id,
+                'guru_nama' => $j->mengajar?->guru?->nama,
+                'kelas_id' => $j->mengajar?->kelas_akademik_id,
+                'kelas_nama' => $j->mengajar?->kelasAkademik?->nama_lengkap,
+                'ruangan_id' => $j->ruangan_id,
+                'ruangan_nama' => $j->ruangan?->nama,
+                'hari' => $j->hari,
+                'jam_mulai' => substr($j->jam_mulai, 0, 5),
+                'jam_selesai' => substr($j->jam_selesai, 0, 5),
+            ])
+            ->values()
+            ->all();
     }
 }

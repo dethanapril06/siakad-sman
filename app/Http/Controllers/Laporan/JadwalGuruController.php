@@ -132,6 +132,20 @@ class JadwalGuruController extends Controller
                         );
                     });
 
+                // Periksa bentrok internal jam mengajar guru ini
+                $conflictingIds = [];
+                $jadwalList = $items->values();
+                for ($i = 0; $i < $jadwalList->count(); $i++) {
+                    for ($j = $i + 1; $j < $jadwalList->count(); $j++) {
+                        $j1 = $jadwalList[$i];
+                        $j2 = $jadwalList[$j];
+                        if ($j1->hari === $j2->hari && $j1->jam_mulai < $j2->jam_selesai && $j1->jam_selesai > $j2->jam_mulai) {
+                            $conflictingIds[$j1->id] = "Bentrok dengan " . ($j2->mengajar?->kelasAkademik?->nama_lengkap ?? 'Kelas lain') . " ({$j2->jam})";
+                            $conflictingIds[$j2->id] = "Bentrok dengan " . ($j1->mengajar?->kelasAkademik?->nama_lengkap ?? 'Kelas lain') . " ({$j1->jam})";
+                        }
+                    }
+                }
+
                 return [
                     'guru' => $items
                         ->first()
@@ -146,6 +160,9 @@ class JadwalGuruController extends Controller
                             $totalMenit / 60,
                             2
                         ),
+
+                    'has_bentrok' => !empty($conflictingIds),
+                    'conflicting_ids' => $conflictingIds,
 
                     'jadwals' =>
                         $items->values(),
