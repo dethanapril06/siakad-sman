@@ -105,7 +105,10 @@ class PegawaiTuController extends Controller
                 'nullable',
                 'string',
                 'max:20',
+                'regex:/^[0-9]+$/',
             ],
+        ], [
+            'no_hp.regex' => 'No. HP hanya boleh diisi dengan angka.',
         ]);
 
         DB::transaction(function () use ($validated): void {
@@ -214,7 +217,10 @@ class PegawaiTuController extends Controller
                 'nullable',
                 'string',
                 'max:20',
+                'regex:/^[0-9]+$/',
             ],
+        ], [
+            'no_hp.regex' => 'No. HP hanya boleh diisi dengan angka.',
         ]);
 
         DB::transaction(function () use (

@@ -60,6 +60,7 @@ class GuruController extends Controller
                 'required',
                 'string',
                 'max:30',
+                'regex:/^[0-9]+$/',
                 'unique:gurus,nip',
             ],
             'nama' => [
@@ -104,6 +105,7 @@ class GuruController extends Controller
                 'nullable',
                 'string',
                 'max:20',
+                'regex:/^[0-9]+$/',
             ],
             'status' => [
                 'required',
@@ -112,6 +114,9 @@ class GuruController extends Controller
                     'nonaktif',
                 ]),
             ],
+        ], [
+            'nip.regex' => 'NIP hanya boleh diisi dengan angka.',
+            'no_hp.regex' => 'No. HP hanya boleh diisi dengan angka.',
         ]);
 
         DB::transaction(function () use ($validated): void {
@@ -179,6 +184,7 @@ class GuruController extends Controller
                 'required',
                 'string',
                 'max:30',
+                'regex:/^[0-9]+$/',
                 Rule::unique('gurus', 'nip')
                     ->ignore($guru->id),
             ],
@@ -225,6 +231,7 @@ class GuruController extends Controller
                 'nullable',
                 'string',
                 'max:20',
+                'regex:/^[0-9]+$/',
             ],
             'status' => [
                 'required',
@@ -233,6 +240,9 @@ class GuruController extends Controller
                     'nonaktif',
                 ]),
             ],
+        ], [
+            'nip.regex' => 'NIP hanya boleh diisi dengan angka.',
+            'no_hp.regex' => 'No. HP hanya boleh diisi dengan angka.',
         ]);
 
         DB::transaction(function () use (

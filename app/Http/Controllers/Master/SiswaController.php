@@ -108,12 +108,14 @@ class SiswaController extends Controller
                 'required',
                 'string',
                 'max:30',
+                'regex:/^[0-9]+$/',
                 'unique:siswas,nis',
             ],
             'nisn' => [
                 'nullable',
                 'string',
                 'max:30',
+                'regex:/^[0-9]+$/',
                 'unique:siswas,nisn',
             ],
             'nama' => [
@@ -163,6 +165,7 @@ class SiswaController extends Controller
                 'nullable',
                 'string',
                 'max:20',
+                'regex:/^[0-9]+$/',
             ],
             'status' => [
                 'required',
@@ -173,6 +176,10 @@ class SiswaController extends Controller
                     'nonaktif',
                 ]),
             ],
+        ], [
+            'nis.regex' => 'NIS hanya boleh diisi dengan angka.',
+            'nisn.regex' => 'NISN hanya boleh diisi dengan angka.',
+            'no_hp_orang_tua.regex' => 'No. HP Orang Tua hanya boleh diisi dengan angka.',
         ]);
 
         DB::transaction(function () use ($validated): void {
@@ -242,6 +249,7 @@ class SiswaController extends Controller
                 'required',
                 'string',
                 'max:30',
+                'regex:/^[0-9]+$/',
                 Rule::unique('siswas', 'nis')
                     ->ignore($siswa->id),
             ],
@@ -249,6 +257,7 @@ class SiswaController extends Controller
                 'nullable',
                 'string',
                 'max:30',
+                'regex:/^[0-9]+$/',
                 Rule::unique('siswas', 'nisn')
                     ->ignore($siswa->id),
             ],
@@ -300,6 +309,7 @@ class SiswaController extends Controller
                 'nullable',
                 'string',
                 'max:20',
+                'regex:/^[0-9]+$/',
             ],
             'status' => [
                 'required',
@@ -310,6 +320,10 @@ class SiswaController extends Controller
                     'nonaktif',
                 ]),
             ],
+        ], [
+            'nis.regex' => 'NIS hanya boleh diisi dengan angka.',
+            'nisn.regex' => 'NISN hanya boleh diisi dengan angka.',
+            'no_hp_orang_tua.regex' => 'No. HP Orang Tua hanya boleh diisi dengan angka.',
         ]);
 
         DB::transaction(function () use (

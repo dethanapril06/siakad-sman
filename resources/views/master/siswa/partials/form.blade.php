@@ -19,16 +19,34 @@
 <hr class="my-4" />
 <h6 class="mb-3">Data Pribadi Siswa</h6>
 @foreach ([
-    ['nis', 'NIS', 'Masukkan NIS'],
-    ['nisn', 'NISN', 'Masukkan NISN'],
-    ['nama', 'Nama Siswa', 'Masukkan nama siswa'],
-    ['tempat_lahir', 'Tempat Lahir', 'Masukkan tempat lahir'],
-    ['nama_orang_tua', 'Nama Orang Tua', 'Masukkan nama orang tua'],
-    ['no_hp_orang_tua', 'No. HP Orang Tua', 'Masukkan no. HP orang tua'],
-] as [$field, $label, $placeholder])
+    ['nis', 'NIS', 'Masukkan NIS (hanya angka)', true],
+    ['nisn', 'NISN', 'Masukkan NISN (hanya angka)', true],
+    ['nama', 'Nama Siswa', 'Masukkan nama siswa', false],
+    ['tempat_lahir', 'Tempat Lahir', 'Masukkan tempat lahir', false],
+    ['nama_orang_tua', 'Nama Orang Tua', 'Masukkan nama orang tua', false],
+    ['no_hp_orang_tua', 'No. HP Orang Tua', 'Masukkan no. HP orang tua (hanya angka)', true],
+] as [$field, $label, $placeholder, $numericOnly])
     <div class="mb-3">
         <label class="form-label" for="{{ $field }}">{{ $label }}</label>
-        <input type="text" class="form-control @error($field) is-invalid @enderror" id="{{ $field }}" name="{{ $field }}" value="{{ old($field, $siswa?->{$field}) }}" placeholder="{{ $placeholder }}" />
+        <input
+            type="text"
+            @if ($numericOnly)
+                inputmode="numeric"
+                pattern="[0-9]*"
+                data-numeric-only
+                data-numeric-target="numeric-warning-{{ $field }}"
+            @endif
+            class="form-control @error($field) is-invalid @enderror"
+            id="{{ $field }}"
+            name="{{ $field }}"
+            value="{{ old($field, $siswa?->{$field}) }}"
+            placeholder="{{ $placeholder }}"
+        />
+        @if ($numericOnly)
+            <div id="numeric-warning-{{ $field }}" class="text-danger small mt-1 d-none">
+                <i class="bx bx-error-circle me-1"></i>{{ $label }} hanya boleh diisi dengan angka (0-9).
+            </div>
+        @endif
         @error($field)<div class="invalid-feedback">{{ $message }}</div>@enderror
     </div>
 @endforeach

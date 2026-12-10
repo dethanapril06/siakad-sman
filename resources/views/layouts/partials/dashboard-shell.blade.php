@@ -201,6 +201,40 @@
     <script src="{{ asset('template/assets/vendor/js/menu.js') }}"></script>
     <script src="{{ asset('template/assets/js/main.js') }}"></script>
 
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('input[data-numeric-only]').forEach(function (input) {
+                var warningId = input.getAttribute('data-numeric-target');
+                var warningEl = warningId ? document.getElementById(warningId) : null;
+
+                if (input.value && /\D/.test(input.value)) {
+                    input.classList.add('is-invalid');
+                    if (warningEl) {
+                        warningEl.classList.remove('d-none');
+                    }
+                }
+
+                input.addEventListener('input', function () {
+                    var raw = input.value;
+                    var sanitized = raw.replace(/\D/g, '');
+
+                    if (raw !== sanitized) {
+                        input.value = sanitized;
+                        input.classList.add('is-invalid');
+                        if (warningEl) {
+                            warningEl.classList.remove('d-none');
+                        }
+                    } else {
+                        if (warningEl) {
+                            warningEl.classList.add('d-none');
+                        }
+                        input.classList.remove('is-invalid');
+                    }
+                });
+            });
+        });
+    </script>
+
     @stack('scripts')
 </body>
 </html>

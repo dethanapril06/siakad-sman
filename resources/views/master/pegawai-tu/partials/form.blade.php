@@ -130,12 +130,19 @@
     <label class="form-label" for="no_hp">No. HP / WhatsApp</label>
     <input
         type="text"
+        inputmode="numeric"
+        pattern="[0-9]*"
+        data-numeric-only
+        data-numeric-target="numeric-warning-no_hp"
         class="form-control @error('no_hp') is-invalid @enderror"
         id="no_hp"
         name="no_hp"
         value="{{ old('no_hp', $pegawaiTu?->no_hp) }}"
         placeholder="Contoh: 081234567890"
     />
+    <div id="numeric-warning-no_hp" class="text-danger small mt-1 d-none">
+        <i class="bx bx-error-circle me-1"></i>No. HP hanya boleh diisi dengan angka (0-9).
+    </div>
     @error('no_hp')
         <div class="invalid-feedback">{{ $message }}</div>
     @enderror
