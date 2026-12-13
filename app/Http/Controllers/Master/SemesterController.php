@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Master;
 use App\Http\Controllers\Controller;
 use App\Models\Semester;
 use App\Models\TahunAkademik;
+use App\Services\RaporService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +15,10 @@ use Illuminate\View\View;
 
 class SemesterController extends Controller
 {
+    public function __construct(
+        protected RaporService $raporService
+    ) {}
+
     public function index(Request $request): View
     {
         $semesters = Semester::with('tahunAkademik')
@@ -32,9 +37,15 @@ class SemesterController extends Controller
             'tanggal_mulai'
         )->get();
 
+        $kelengkapanMap = $semesters->getCollection()
+            ->mapWithKeys(fn (Semester $sem) => [
+                $sem->id => $this->raporService->checkKelengkapanNilaiSemester($sem),
+            ])
+            ->all();
+
         return view(
             'master.semester.index',
-            compact('semesters', 'tahunAkademiks')
+            compact('semesters', 'tahunAkademiks', 'kelengkapanMap')
         );
     }
 
@@ -101,6 +112,12 @@ class SemesterController extends Controller
         }
 
         $this->validateSemesterDates($validated);
+
+        if ((bool) ($validated['is_rapor_open'] ?? false)) {
+            throw ValidationException::withMessages([
+                'is_rapor_open' => 'Akses rapor tidak dapat dibuka pada semester yang baru dibuat karena nilai mata pelajaran belum masuk.',
+            ]);
+        }
 
         DB::transaction(function () use ($validated): void {
             $isActive = (bool) ($validated['is_active'] ?? false);
@@ -199,6 +216,15 @@ class SemesterController extends Controller
 
         $this->validateSemesterDates($validated);
 
+        if ((bool) ($validated['is_rapor_open'] ?? false)) {
+            $kelengkapan = $this->raporService->checkKelengkapanNilaiSemester($semester);
+            if (! $kelengkapan['is_complete']) {
+                throw ValidationException::withMessages([
+                    'is_rapor_open' => 'Akses rapor belum dapat dibuka karena nilai belum lengkap: ' . ($kelengkapan['issues'][0] ?? ''),
+                ]);
+            }
+        }
+
         DB::transaction(function () use (
             $validated,
             $semester
@@ -240,6 +266,16 @@ class SemesterController extends Controller
     public function toggleRapor(Request $request, Semester $semester): RedirectResponse
     {
         $status = ! $semester->is_rapor_open;
+
+        if ($status) {
+            $kelengkapan = $this->raporService->checkKelengkapanNilaiSemester($semester);
+
+            if (! $kelengkapan['is_complete']) {
+                return back()
+                    ->with('error', 'Gagal membuka akses cetak rapor Semester ' . ucfirst($semester->nama) . ': seluruh nilai siswa aktif wajib masuk terlebih dahulu.')
+                    ->with('incomplete_issues', $kelengkapan['issues']);
+            }
+        }
 
         $semester->update([
             'is_rapor_open' => $status,

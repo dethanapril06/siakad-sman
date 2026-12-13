@@ -104,6 +104,11 @@
             'icon' => 'bx-file',
             'children' => [
                 [
+                    'label' => 'Rapor Siswa',
+                    'route' => 'kepala-sekolah.laporan.rapor.index',
+                    'active' => 'kepala-sekolah.laporan.rapor.*',
+                ],
+                [
                     'label' => 'Laporan Nilai',
                     'route' => 'kepala-sekolah.laporan.nilai.index',
                     'active' => 'kepala-sekolah.laporan.nilai.*',

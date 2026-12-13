@@ -126,6 +126,11 @@
             'icon' => 'bx-file',
             'children' => [
                 [
+                    'label' => 'Rapor Siswa',
+                    'route' => 'pegawai-tu.laporan.rapor.index',
+                    'active' => 'pegawai-tu.laporan.rapor.*',
+                ],
+                [
                     'label' => 'Laporan Nilai',
                     'route' => 'pegawai-tu.laporan.nilai.index',
                     'active' => 'pegawai-tu.laporan.nilai.*',

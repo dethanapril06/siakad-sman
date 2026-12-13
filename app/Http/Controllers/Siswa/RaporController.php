@@ -65,6 +65,12 @@ class RaporController extends Controller
 
         $raporData = $this->raporService->getRaporSiswa($siswa, $semester->id);
 
+        abort_if(
+            empty($raporData),
+            404,
+            'Data rapor belum tersedia pada semester ini.'
+        );
+
         return view('wali-kelas.rapor.cetak', $raporData);
     }
 }

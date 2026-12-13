@@ -25,7 +25,20 @@
     @endif
 
     @if (session('error'))
-        <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
+        <div class="alert alert-danger alert-dismissible" role="alert">
+            <div class="fw-bold mb-1"><i class="bx bx-error-circle me-1"></i> {{ session('error') }}</div>
+            @if (session('incomplete_issues'))
+                <ul class="mb-0 ps-3 small mt-2">
+                    @foreach (array_slice(session('incomplete_issues'), 0, 10) as $issue)
+                        <li>{{ $issue }}</li>
+                    @endforeach
+                    @if (count(session('incomplete_issues')) > 10)
+                        <li><em>...dan {{ count(session('incomplete_issues')) - 10 }} penugasan lainnya belum lengkap.</em></li>
+                    @endif
+                </ul>
+            @endif
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
     @endif
 
     <div class="card">
@@ -87,16 +100,16 @@
                                     @endif
 
                                     @if ($isPegawaiTu)
-                                        <form action="{{ route('pegawai-tu.master.semester.toggle-rapor', $semester) }}" method="POST" class="d-inline">
-                                            @csrf
-                                            @method('PUT')
-                                            <button type="submit" class="btn btn-xs {{ $semester->is_rapor_open ? 'btn-outline-danger' : 'btn-outline-success' }}"
-                                                    title="{{ $semester->is_rapor_open ? 'Kunci Akses Rapor' : 'Buka Akses Rapor' }}"
-                                                    onclick="return confirm('Apakah Anda yakin ingin {{ $semester->is_rapor_open ? 'mengunci' : 'membuka' }} akses cetak rapor untuk semester {{ ucfirst($semester->nama) }}?')">
-                                                <i class="bx {{ $semester->is_rapor_open ? 'bx-lock-alt' : 'bx-lock-open-alt' }} me-1"></i>
-                                                {{ $semester->is_rapor_open ? 'Kunci' : 'Buka' }}
-                                            </button>
-                                        </form>
+                                        <button
+                                            type="button"
+                                            class="btn btn-xs {{ $semester->is_rapor_open ? 'btn-outline-danger' : 'btn-outline-success' }}"
+                                            title="{{ $semester->is_rapor_open ? 'Kunci Akses Rapor' : 'Buka Akses Rapor' }}"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalToggleRapor{{ $semester->id }}"
+                                        >
+                                            <i class="bx {{ $semester->is_rapor_open ? 'bx-lock-alt' : 'bx-lock-open-alt' }} me-1"></i>
+                                            {{ $semester->is_rapor_open ? 'Kunci' : 'Buka' }}
+                                        </button>
                                     @endif
                                 </div>
                                 @if ($semester->tanggal_rapor)
@@ -151,4 +164,83 @@
             <x-pagination :paginator="$semesters" align="end" />
         </div>
     </div>
+
+    @if ($isPegawaiTu)
+        @foreach ($semesters as $semester)
+            @php
+                $kelengkapan = $kelengkapanMap[$semester->id] ?? null;
+            @endphp
+            <div class="modal fade" id="modalToggleRapor{{ $semester->id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content">
+                        <form action="{{ route('pegawai-tu.master.semester.toggle-rapor', $semester) }}" method="POST">
+                            @csrf
+                            @method('PUT')
+
+                            <div class="modal-header">
+                                <h5 class="modal-title">
+                                    {{ $semester->is_rapor_open ? 'Konfirmasi Kunci Akses Rapor' : 'Konfirmasi Buka Akses Rapor' }}
+                                    — Semester {{ ucfirst($semester->nama) }} ({{ $semester->tahunAkademik?->nama }})
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+
+                            <div class="modal-body">
+                                @if ($semester->is_rapor_open)
+                                    <div class="alert alert-warning mb-0">
+                                        Apakah Anda yakin ingin <strong>mengunci / menutup kembali</strong> akses cetak E-Rapor siswa untuk Semester {{ ucfirst($semester->nama) }} ({{ $semester->tahunAkademik?->nama }})?
+                                    </div>
+                                @else
+                                    @if ($kelengkapan && ! $kelengkapan['is_complete'])
+                                        <div class="alert alert-danger mb-3">
+                                            <h6 class="alert-heading fw-bold mb-1"><i class="bx bx-error-circle me-1"></i> Akses Rapor Belum Dapat Dibuka!</h6>
+                                            <p class="mb-0">
+                                                Seluruh nilai mata pelajaran wajib masuk terlebih dahulu. Masih terdapat <strong>{{ $kelengkapan['missing_count'] }} penugasan</strong> yang belum lengkap:
+                                            </p>
+                                        </div>
+                                        <div class="border rounded p-3 bg-light" style="max-height: 240px; overflow-y: auto;">
+                                            <ul class="mb-0 ps-3 small text-danger">
+                                                @foreach ($kelengkapan['issues'] as $issue)
+                                                    <li class="mb-1">{{ $issue }}</li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+                                    @else
+                                        <div class="alert alert-success mb-3">
+                                            <i class="bx bx-check-circle me-1"></i>
+                                            Seluruh nilai mata pelajaran pada semester ini telah lengkap (<strong>{{ $kelengkapan['complete_mengajar'] ?? 0 }}/{{ $kelengkapan['total_mengajar'] ?? 0 }} Mapel-Kelas</strong>).
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold">Tanggal Pembagian Rapor</label>
+                                            <input
+                                                type="date"
+                                                name="tanggal_rapor"
+                                                class="form-control"
+                                                value="{{ $semester->tanggal_rapor?->format('Y-m-d') ?? now()->format('Y-m-d') }}"
+                                                required
+                                            />
+                                        </div>
+                                        <p class="mb-0 text-dark">
+                                            Apakah Anda yakin ingin <strong>membuka akses cetak E-Rapor</strong> untuk seluruh siswa pada semester ini?
+                                        </p>
+                                    @endif
+                                @endif
+                            </div>
+
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                                @if ($semester->is_rapor_open)
+                                    <button type="submit" class="btn btn-danger">Ya, Kunci Akses Rapor</button>
+                                @elseif ($kelengkapan && $kelengkapan['is_complete'])
+                                    <button type="submit" class="btn btn-success">Ya, Konfirmasi & Buka Rapor</button>
+                                @else
+                                    <button type="button" class="btn btn-success" disabled>Nilai Belum Lengkap</button>
+                                @endif
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    @endif
 @endsection

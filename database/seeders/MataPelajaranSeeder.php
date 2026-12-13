@@ -11,26 +11,26 @@ class MataPelajaranSeeder extends Seeder
     {
         $mataPelajarans = [
             // Kelompok Wajib (Umum)
-            ['kode' => 'PAI', 'nama' => 'Pendidikan Agama & Budi Pekerti', 'kelompok' => 'wajib'],
-            ['kode' => 'PPKN', 'nama' => 'Pendidikan Pancasila & Kewarganegaraan', 'kelompok' => 'wajib'],
-            ['kode' => 'BIN', 'nama' => 'Bahasa Indonesia', 'kelompok' => 'wajib'],
-            ['kode' => 'MTK', 'nama' => 'Matematika (Wajib)', 'kelompok' => 'wajib'],
-            ['kode' => 'SEJ', 'nama' => 'Sejarah Indonesia', 'kelompok' => 'wajib'],
-            ['kode' => 'BIG', 'nama' => 'Bahasa Inggris', 'kelompok' => 'wajib'],
-            ['kode' => 'SNB', 'nama' => 'Seni Budaya', 'kelompok' => 'wajib'],
-            ['kode' => 'PJK', 'nama' => 'Pendidikan Jasmani, Olahraga & Kesehatan', 'kelompok' => 'wajib'],
-            ['kode' => 'PKR', 'nama' => 'Prakarya dan Kewirausahaan', 'kelompok' => 'wajib'],
-            ['kode' => 'INF', 'nama' => 'Informatika', 'kelompok' => 'wajib'],
+            ['kode' => 'PAI', 'nama' => 'Pendidikan Agama & Budi Pekerti', 'kelompok' => 'wajib', 'urutan' => 1],
+            ['kode' => 'PPKN', 'nama' => 'Pendidikan Pancasila & Kewarganegaraan', 'kelompok' => 'wajib', 'urutan' => 2],
+            ['kode' => 'BIN', 'nama' => 'Bahasa Indonesia', 'kelompok' => 'wajib', 'urutan' => 3],
+            ['kode' => 'MTK', 'nama' => 'Matematika (Wajib)', 'kelompok' => 'wajib', 'urutan' => 4],
+            ['kode' => 'SEJ', 'nama' => 'Sejarah Indonesia', 'kelompok' => 'wajib', 'urutan' => 5],
+            ['kode' => 'BIG', 'nama' => 'Bahasa Inggris', 'kelompok' => 'wajib', 'urutan' => 6],
+            ['kode' => 'SNB', 'nama' => 'Seni Budaya', 'kelompok' => 'wajib', 'urutan' => 7],
+            ['kode' => 'PJK', 'nama' => 'Pendidikan Jasmani, Olahraga & Kesehatan', 'kelompok' => 'wajib', 'urutan' => 8],
+            ['kode' => 'PKR', 'nama' => 'Prakarya dan Kewirausahaan', 'kelompok' => 'wajib', 'urutan' => 9],
+            ['kode' => 'INF', 'nama' => 'Informatika', 'kelompok' => 'wajib', 'urutan' => 10],
 
             // Kelompok Peminatan MIPA (IPA)
-            ['kode' => 'BIO', 'nama' => 'Biologi', 'kelompok' => 'peminatan'],
-            ['kode' => 'FIS', 'nama' => 'Fisika', 'kelompok' => 'peminatan'],
-            ['kode' => 'KIM', 'nama' => 'Kimia', 'kelompok' => 'peminatan'],
+            ['kode' => 'BIO', 'nama' => 'Biologi', 'kelompok' => 'peminatan', 'urutan' => 11],
+            ['kode' => 'FIS', 'nama' => 'Fisika', 'kelompok' => 'peminatan', 'urutan' => 12],
+            ['kode' => 'KIM', 'nama' => 'Kimia', 'kelompok' => 'peminatan', 'urutan' => 13],
 
             // Kelompok Peminatan IPS
-            ['kode' => 'EKO', 'nama' => 'Ekonomi', 'kelompok' => 'peminatan'],
-            ['kode' => 'GEO', 'nama' => 'Geografi', 'kelompok' => 'peminatan'],
-            ['kode' => 'SOS', 'nama' => 'Sosiologi', 'kelompok' => 'peminatan'],
+            ['kode' => 'EKO', 'nama' => 'Ekonomi', 'kelompok' => 'peminatan', 'urutan' => 14],
+            ['kode' => 'GEO', 'nama' => 'Geografi', 'kelompok' => 'peminatan', 'urutan' => 15],
+            ['kode' => 'SOS', 'nama' => 'Sosiologi', 'kelompok' => 'peminatan', 'urutan' => 16],
         ];
 
         foreach ($mataPelajarans as $mataPelajaran) {
@@ -41,6 +41,7 @@ class MataPelajaranSeeder extends Seeder
                 [
                     'nama' => $mataPelajaran['nama'],
                     'kelompok' => $mataPelajaran['kelompok'],
+                    'urutan' => $mataPelajaran['urutan'],
                     'is_active' => true,
                 ]
             );

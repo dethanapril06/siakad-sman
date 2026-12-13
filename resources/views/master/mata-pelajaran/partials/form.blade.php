@@ -34,16 +34,39 @@
 </div>
 
 <div class="mb-3">
-    <label class="form-label" for="kelompok">Kelompok</label>
+    <label class="form-label" for="kelompok">Kelompok Rapor SMA</label>
+    @php
+        $selectedKelompok = strtolower((string) old('kelompok', $mataPelajaran?->kelompok ?? 'wajib'));
+    @endphp
+    <select class="form-select @error('kelompok') is-invalid @enderror" id="kelompok" name="kelompok">
+        <option value="wajib" @selected(in_array($selectedKelompok, ['wajib', 'umum', 'a', ''], true))>Kelompok Mata Pelajaran Umum (Wajib)</option>
+        <option value="peminatan" @selected(in_array($selectedKelompok, ['peminatan', 'pilihan', 'b'], true))>Kelompok Mata Pelajaran Pilihan / Peminatan</option>
+        <option value="mulok" @selected(in_array($selectedKelompok, ['mulok', 'muatan_lokal', 'muatan lokal', 'c'], true))>Muatan Lokal</option>
+    </select>
+    @error('kelompok')
+        <div class="invalid-feedback">{{ $message }}</div>
+    @enderror
+</div>
+
+<div class="mb-3">
+    <label class="form-label" for="urutan">Urutan Tampil di Rapor</label>
     <input
         type="text"
-        class="form-control @error('kelompok') is-invalid @enderror"
-        id="kelompok"
-        name="kelompok"
-        value="{{ old('kelompok', $mataPelajaran?->kelompok) }}"
-        placeholder="Contoh: Umum"
+        inputmode="numeric"
+        pattern="[0-9]*"
+        data-numeric-only
+        data-numeric-target="numeric-warning-urutan"
+        class="form-control @error('urutan') is-invalid @enderror"
+        id="urutan"
+        name="urutan"
+        value="{{ old('urutan', $mataPelajaran?->urutan ?? 99) }}"
+        placeholder="Contoh: 1"
     />
-    @error('kelompok')
+    <div id="numeric-warning-urutan" class="text-danger small mt-1 d-none">
+        <i class="bx bx-error-circle me-1"></i>Urutan hanya boleh diisi dengan angka (0-9).
+    </div>
+    <small class="text-muted">Angka lebih kecil akan ditampilkan lebih atas pada tabel nilai rapor.</small>
+    @error('urutan')
         <div class="invalid-feedback">{{ $message }}</div>
     @enderror
 </div>

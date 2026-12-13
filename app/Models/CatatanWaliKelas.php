@@ -15,6 +15,9 @@ class CatatanWaliKelas extends Model
         'kelas_akademik_id',
         'catatan',
         'status_kenaikan',
+        'sakit_override',
+        'izin_override',
+        'alpa_override',
     ];
 
     public function siswa(): BelongsTo

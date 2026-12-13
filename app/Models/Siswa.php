@@ -54,6 +54,11 @@ class Siswa extends Model
         return $this->hasMany(CatatanWaliKelas::class);
     }
 
+    public function ekstrakurikulerRapors(): HasMany
+    {
+        return $this->hasMany(EkstrakurikulerRapor::class);
+    }
+
     public function kelasAktif(): ?AnggotaKelas
     {
         return $this->anggotaKelas()

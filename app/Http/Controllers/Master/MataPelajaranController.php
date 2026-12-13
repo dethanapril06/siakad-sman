@@ -63,6 +63,12 @@ class MataPelajaranController extends Controller
                 'string',
                 'max:100',
             ],
+            'urutan' => [
+                'nullable',
+                'integer',
+                'min:1',
+                'max:999',
+            ],
             'is_active' => [
                 'nullable',
                 'boolean',
@@ -73,6 +79,7 @@ class MataPelajaranController extends Controller
             'kode' => strtoupper($validated['kode']),
             'nama' => $validated['nama'],
             'kelompok' => $validated['kelompok'] ?? null,
+            'urutan' => $validated['urutan'] ?? 99,
             'is_active' => (bool) ($validated['is_active'] ?? false),
         ]);
 
@@ -119,6 +126,12 @@ class MataPelajaranController extends Controller
                 'string',
                 'max:100',
             ],
+            'urutan' => [
+                'nullable',
+                'integer',
+                'min:1',
+                'max:999',
+            ],
             'is_active' => [
                 'nullable',
                 'boolean',
@@ -129,6 +142,7 @@ class MataPelajaranController extends Controller
             'kode' => strtoupper($validated['kode']),
             'nama' => $validated['nama'],
             'kelompok' => $validated['kelompok'] ?? null,
+            'urutan' => $validated['urutan'] ?? ($mataPelajaran->urutan ?? 99),
             'is_active' => (bool) ($validated['is_active'] ?? false),
         ]);
 

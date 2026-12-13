@@ -50,6 +50,7 @@ use App\Http\Controllers\Laporan\AbsensiController as LaporanAbsensiController;
 use App\Http\Controllers\Laporan\JadwalGuruController as LaporanJadwalGuruController;
 use App\Http\Controllers\Laporan\KeterlambatanController as LaporanKeterlambatanController;
 use App\Http\Controllers\Laporan\NilaiController as LaporanNilaiController;
+use App\Http\Controllers\Laporan\RaporController as LaporanRaporController;
 
 Route::get('/', [
     AuthController::class,
@@ -320,6 +321,23 @@ Route::middleware('auth')->group(function () {
                     LaporanJadwalGuruController::class,
                     'export',
                 ])->name('jadwal-guru.export');
+
+                Route::get('/rapor', [
+                    LaporanRaporController::class,
+                    'index',
+                ])->name('rapor.index');
+                Route::put('/rapor/semester/{semester}/publikasi', [
+                    LaporanRaporController::class,
+                    'togglePublikasi',
+                ])->name('rapor.publikasi');
+                Route::get('/rapor/cetak-kelas', [
+                    LaporanRaporController::class,
+                    'cetakKelas',
+                ])->name('rapor.cetak-kelas');
+                Route::get('/rapor/siswa/{siswa}/cetak', [
+                    LaporanRaporController::class,
+                    'cetakSiswa',
+                ])->name('rapor.cetak-siswa');
             });
     });
 
@@ -515,6 +533,11 @@ Route::middleware('auth')->group(function () {
                 WaliKelasRaporController::class,
                 'updateCatatan',
             ])->name('rapor.catatan');
+
+            Route::get('/rapor/cetak-kelas', [
+                WaliKelasRaporController::class,
+                'cetakKelas',
+            ])->name('rapor.cetak-kelas');
 
             Route::get('/rapor/siswa/{siswa}/cetak', [
                 WaliKelasRaporController::class,
@@ -750,6 +773,19 @@ Route::middleware('auth')->group(function () {
                         LaporanJadwalGuruController::class,
                         'export',
                     ])->name('jadwal-guru.export');
+
+                    Route::get('/rapor', [
+                        LaporanRaporController::class,
+                        'index',
+                    ])->name('rapor.index');
+                    Route::get('/rapor/cetak-kelas', [
+                        LaporanRaporController::class,
+                        'cetakKelas',
+                    ])->name('rapor.cetak-kelas');
+                    Route::get('/rapor/siswa/{siswa}/cetak', [
+                        LaporanRaporController::class,
+                        'cetakSiswa',
+                    ])->name('rapor.cetak-siswa');
                 });
         });
 

@@ -105,8 +105,28 @@
             @checked(old('is_rapor_open', $semester?->is_rapor_open))
         />
         <label class="form-check-label" for="is_rapor_open">Buka akses cetak rapor untuk Wali Kelas & Siswa</label>
+        <small class="text-muted d-block">Syarat: seluruh nilai mata pelajaran untuk siswa aktif pada semester ini wajib sudah masuk.</small>
         @error('is_rapor_open')
             <div class="invalid-feedback d-block">{{ $message }}</div>
         @enderror
     </div>
 </div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var switchRapor = document.getElementById('is_rapor_open');
+    if (!switchRapor) return;
+
+    var initialChecked = switchRapor.checked;
+    switchRapor.addEventListener('change', function () {
+        if (switchRapor.checked && !initialChecked) {
+            var ok = window.confirm('Konfirmasi: Apakah Anda yakin ingin membuka akses cetak E-Rapor untuk siswa? Sistem juga akan memeriksa apakah seluruh nilai mata pelajaran pada semester ini sudah masuk.');
+            if (!ok) {
+                switchRapor.checked = false;
+            }
+        }
+    });
+});
+</script>
+@endpush

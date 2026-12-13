@@ -13,14 +13,38 @@ class MataPelajaran extends Model
         'kode',
         'nama',
         'kelompok',
+        'urutan',
         'is_active',
     ];
 
     protected function casts(): array
     {
         return [
+            'urutan' => 'integer',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function getKelompokLabelAttribute(): string
+    {
+        $raw = strtolower(trim((string) $this->kelompok));
+
+        return match (true) {
+            in_array($raw, ['peminatan', 'pilihan', 'b'], true) => 'Kelompok Mata Pelajaran Pilihan / Peminatan',
+            in_array($raw, ['mulok', 'muatan_lokal', 'muatan lokal', 'c'], true) => 'Muatan Lokal',
+            default => 'Kelompok Mata Pelajaran Umum',
+        };
+    }
+
+    public function getKelompokKeyAttribute(): string
+    {
+        $raw = strtolower(trim((string) $this->kelompok));
+
+        return match (true) {
+            in_array($raw, ['peminatan', 'pilihan', 'b'], true) => 'peminatan',
+            in_array($raw, ['mulok', 'muatan_lokal', 'muatan lokal', 'c'], true) => 'mulok',
+            default => 'umum',
+        };
     }
 
     public function mengajars(): HasMany
